@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Livewire\Public;
+
+use App\Jobs\SendWishNotificationJob;
+use App\Models\Wish;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.frontend')]
+class WishesPage extends Component
+{
+    use WithPagination;
+
+    public string $name = '';
+    public string $message = '';
+    public bool $submitted = false;
+
+    protected $rules = [
+        'name' => 'required|string|min:2|max:100',
+        'message' => 'required|string|min:10|max:1000',
+    ];
+
+    public function submitWish(): void
+    {
+        $validated = $this->validate();
+
+        $wish = Wish::create([
+            'name' => $validated['name'],
+            'message' => $validated['message'],
+            'is_visible' => false, // Admin must approve first
+        ]);
+
+        // Send notification email to couple via job queue
+        SendWishNotificationJob::dispatch($wish);
+
+        // Reset form
+        $this->name = '';
+        $this->message = '';
+        $this->submitted = true;
+
+        $this->dispatch('toast', type: 'success', message: 'Thank you! Your wish has been received. We\'ll share it shortly. 💛');
+    }
+
+    public function resetForm(): void
+    {
+        $this->submitted = false;
+    }
+
+    public function render()
+    {
+        $approvedWishes = Wish::where('is_visible', true)
+            ->latest('created_at')
+            ->paginate(9);
+
+        return view('livewire.public.wishes-page', [
+            'wishes' => $approvedWishes,
+        ]);
+    }
+}
