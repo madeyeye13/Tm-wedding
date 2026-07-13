@@ -6,7 +6,8 @@ use App\Models\Rsvp;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use App\Mail;
+use Illuminate\Support\Facades\Mail;
+
 
 #[Layout('layouts.frontend')]
 class RsvpForm extends Component
@@ -41,6 +42,10 @@ class RsvpForm extends Component
     // Step 3: Message
     #[Validate('nullable|string|max:500')]
     public string $message = '';
+
+    // QR Code for display on success
+    public ?string $qrToken = null;
+    public ?string $qrCodeUrl = null;
 
     // Confirmation code for edits
     public string $confirmationCode = '';
@@ -130,11 +135,17 @@ class RsvpForm extends Component
             'qr_token' => $this->attending ? Rsvp::generateQrToken() : null,
         ]);
 
-        // Send confirmation email
-        Mail::to($this->email)->send(new \App\Mail\RsvpConfirmation($rsvp));
+        // Store QR token for display on success page
+        if ($this->attending && $rsvp->qr_token) {
+            $this->qrToken = $rsvp->qr_token;
+            $this->qrCodeUrl = route('checkin.validate', $rsvp->qr_token);
+        }
 
-        // Notify couple
-        Mail::to('mannaonunkwo@gmail.com')->send(new \App\Mail\RsvpNotificationToCouple($rsvp, 'created'));
+        // Queue confirmation email (not sending directly)
+        Mail::to($rsvp->email)->queue(new \App\Mail\RsvpConfirmation($rsvp));
+
+        // Queue couple notification
+        Mail::to('mikkygraphix14@gmail.com')->queue(new \App\Mail\RsvpNotificationToCouple($rsvp, 'created'));
 
         $this->existingRsvp = $rsvp;
         $this->step = 'success';
@@ -157,8 +168,8 @@ class RsvpForm extends Component
             'message' => $this->message,
         ]);
 
-        // Send code to email
-        Mail::to($this->email)->send(new \App\Mail\RsvpConfirmationCode($code, $this->existingRsvp));
+        // Queue confirmation code email
+        Mail::to($this->email)->queue(new \App\Mail\RsvpConfirmationCode($code, $this->existingRsvp));
 
         $this->step = 'confirm';
     }
@@ -183,9 +194,15 @@ class RsvpForm extends Component
             'qr_token' => $tempData['attending'] ? Rsvp::generateQrToken() : null,
         ]);
 
-        // Send confirmation emails
-        Mail::to($this->email)->send(new \App\Mail\RsvpEditConfirmation($this->existingRsvp));
-        Mail::to('mannaonunkwo@gmail.com')->send(new \App\Mail\RsvpNotificationToCouple($this->existingRsvp, 'updated'));
+        // Store QR token for display on success page (if attending)
+        if ($tempData['attending'] && $this->existingRsvp->qr_token) {
+            $this->qrToken = $this->existingRsvp->qr_token;
+            $this->qrCodeUrl = route('checkin.validate', $this->existingRsvp->qr_token);
+        }
+
+        // Queue confirmation emails
+        Mail::to($this->email)->queue(new \App\Mail\RsvpEditConfirmation($this->existingRsvp));
+        Mail::to('mikkygraphix14@gmail.com')->queue(new \App\Mail\RsvpNotificationToCouple($this->existingRsvp, 'updated'));
 
         // Clean up session
         session()->forget(['rsvp_confirmation_code', 'rsvp_confirmation_email', 'rsvp_temp_data']);
@@ -195,6 +212,8 @@ class RsvpForm extends Component
 
     public function render()
     {
-        return view('livewire.rsvp.rsvp-form');
+        return view('livewire.rsvp.rsvp-form', [
+            'qrCode' => $this->qrToken ? \SimpleSoftwareIO\QrCode\Facades\QrCode::size(300)->generate($this->qrCodeUrl) : null,
+        ]);
     }
 }

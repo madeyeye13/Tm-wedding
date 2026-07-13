@@ -14,7 +14,7 @@ class Setting extends Model
         'wedding_date', 'wedding_time', 'wedding_venue', 'reception_venue', 'wedding_address_full',
         'color_theme_label',
         'heading_font', 'body_font', 'palette',
-        'logo_path', 'hero_gallery_image_id',
+        'logo_path', 'story_photo_path', 'hero_gallery_image_id',
         'rsvp_deadline', 'max_guests_per_rsvp',
         'gallery_locked', 'gallery_password',
         'memories_mode',
@@ -58,6 +58,11 @@ class Setting extends Model
     public function heroImage()
     {
         return $this->belongsTo(GalleryImage::class, 'hero_gallery_image_id');
+    }
+
+    public function chapters()
+    {
+        return $this->hasMany(Chapter::class)->orderBy('sort_order');
     }
 
     public function isRsvpOpen(): bool

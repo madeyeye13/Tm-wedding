@@ -127,10 +127,46 @@
         @endif
     </div>
 
-    {{-- Other Settings Sections (Placeholder) --}}
-    <div style="background: #f5f0e8; border: 1px dashed var(--color-border); padding: 2rem; text-align: center;">
-        <p style="color: var(--color-muted); margin: 0;">
-            Additional settings coming soon: RSVP deadline, gallery password, gift settings, etc.
-        </p>
+    {{-- Gift Payment Settings --}}
+    <div style="background: white; border: 1px solid var(--color-border); padding: 2rem; margin-bottom: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
+            <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin: 0 0 0.5rem;">
+                🎁 Gift Payment Methods
+            </h2>
+            <p style="color: var(--color-muted); font-size: 0.9375rem; margin: 0;">
+                Enable or disable payment methods for guests to send gifts
+            </p>
+        </div>
+
+        {{-- Paystack Payment Toggle --}}
+        <div style="background: var(--color-ivory); border: 1px solid var(--color-border); padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="font-weight: 500; color: var(--color-obsidian); margin: 0 0 0.5rem;">
+                        💳 Paystack Card Payments
+                    </p>
+                    <p style="color: var(--color-muted); font-size: 0.875rem; margin: 0;">
+                        Allow guests to pay with cards, bank transfers, and mobile money
+                    </p>
+                </div>
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-left: 20px;">
+                    <input 
+                        type="checkbox" 
+                        wire:model.live="gift_paystack_enabled"
+                        style="width: 20px; height: 20px; cursor: pointer;"
+                    >
+                </label>
+            </div>
+        </div>
+
+        @if (!config('services.paystack.secret_key'))
+        <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem; margin-top: 1rem;">
+            <p style="color: #92400e; font-size: 0.875rem; margin: 0;">
+                <strong>⚠️ Paystack Not Configured</strong><br>
+                Add PAYSTACK_PUBLIC_KEY and PAYSTACK_SECRET_KEY to your .env file to enable this payment method.
+            </p>
+        </div>
+        @endif
     </div>
+
 </div>

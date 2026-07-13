@@ -1,11 +1,14 @@
+@php
+    $isAdmin = auth()->check() && auth()->user()->hasRole('admin');
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ isset($title) ? $title . ' — Admin' : 'Admin Dashboard' }}</title>
 
-    <x-theme-provider />
+    <link rel="icon" type="image/png" href="{{ asset("images/logo.png") }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -23,10 +26,10 @@
             <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
                 {{-- Dashboard --}}
                 <a href="/admin" class="block px-4 py-3 text-sm rounded-none {{ request()->is('admin') && !request()->is('admin/*') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">
-                    Dashboard
+                    📊 Dashboard
                 </a>
 
-                {{-- Guest Management (RSVP) --}}
+                {{-- Guest Management --}}
                 @can('admin.rsvps.view')
                     <div class="pt-4">
                         <p class="px-4 text-xs font-medium letter-spacing text-muted uppercase mb-2">👥 Guests</p>
@@ -39,18 +42,19 @@
                 @can('admin.wishes.view')
                     <div class="pt-4">
                         <p class="px-4 text-xs font-medium letter-spacing text-muted uppercase mb-2">📝 Content</p>
-                        <a href="/admin/wishes" class="block px-4 py-3 text-sm rounded-none {{ request()->is('admin/wishes') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Wishes</a>
-                        <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory transition-colors">Memories</a>
-                        <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory transition-colors">Gallery</a>
+                        <a href="/admin/our-story" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/our-story') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Our Story</a>
+                        <a href="/admin/gallery" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/gallery') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Gallery</a>
+                        <a href="/admin/wishes" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/wishes') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Wishes</a>
+                        <a href="/admin/memories" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/memories') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Memories</a>
                     </div>
                 @endcan
 
                 {{-- Gifts Management --}}
-                @can('admin.gifts.view')
+                @can('admin.wishes.view')
                     <div class="pt-4">
                         <p class="px-4 text-xs font-medium letter-spacing text-muted uppercase mb-2">🎁 Gifts</p>
-                        <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory transition-colors">Gift Accounts</a>
-                        <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory transition-colors">Transactions</a>
+                        <a href="/admin/gift-accounts" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/gift-accounts') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Gift Accounts</a>
+                        <a href="/admin/gift-links" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/gift-links') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Gift Links</a>
                     </div>
                 @endcan
 
@@ -59,7 +63,7 @@
                     <div class="pt-4">
                         <p class="px-4 text-xs font-medium letter-spacing text-muted uppercase mb-2">⚙️ Admin</p>
                         <a href="/admin/settings" class="block px-4 py-2 text-sm rounded-none {{ request()->is('admin/settings') ? 'bg-gold/10 text-gold font-medium' : 'text-obsidian hover:bg-ivory' }} transition-colors">Settings</a>
-                        <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory transition-colors">Users & Staff</a>
+                        <span class="block px-4 py-2 text-sm rounded-none text-muted opacity-50 cursor-not-allowed">Users & Staff (Coming Soon)</span>
                     </div>
                 @endcan
             </nav>
@@ -93,21 +97,32 @@
             </div>
 
             {{-- Mobile Menu --}}
-            <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-border p-4 space-y-2 max-h-96 overflow-y-auto">
-                <a href="/admin" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Dashboard</a>
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-border p-4 space-y-2 overflow-y-auto" style="position: fixed; inset: 4rem 0 0; z-index: 40; max-height: calc(100vh - 4rem);">
+                <a href="/admin" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">📊 Dashboard</a>
                 <hr class="my-2 border-border">
                 
                 @can('admin.rsvps.view')
                     <p class="px-4 text-xs text-muted font-medium uppercase mt-3">👥 Guests</p>
-                    <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Guest List</a>
-                    <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Check-in</a>
+                    <a href="/admin/rsvps" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Guest List (RSVP)</a>
+                    <a href="/admin/scanner" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Check-in Scanner</a>
                 @endcan
 
                 @can('admin.wishes.view')
                     <p class="px-4 text-xs text-muted font-medium uppercase mt-3">📝 Content</p>
+                    <a href="/admin/our-story" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Our Story</a>
+                    <a href="/admin/gallery" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Gallery</a>
                     <a href="/admin/wishes" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Wishes</a>
-                    <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Memories</a>
-                    <a href="#" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Gallery</a>
+                    <a href="/admin/memories" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Memories</a>
+                    
+                    <p class="px-4 text-xs text-muted font-medium uppercase mt-3">🎁 Gifts</p>
+                    <a href="/admin/gift-accounts" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Gift Accounts</a>
+                    <a href="/admin/gift-links" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Gift Links</a>
+                @endcan
+
+                @can('admin.users.manage')
+                    <hr class="my-2 border-border">
+                    <p class="px-4 text-xs text-muted font-medium uppercase mt-3">⚙️ Admin</p>
+                    <a href="/admin/settings" class="block px-4 py-2 text-sm rounded-none text-obsidian hover:bg-ivory">Settings</a>
                 @endcan
 
                 <hr class="my-2 border-border">

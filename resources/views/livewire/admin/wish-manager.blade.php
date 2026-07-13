@@ -1,5 +1,83 @@
 <div>
+<div>
     {{-- Header --}}
+    <style>
+        @media (max-width: 768px) {
+            .admin-table-wrapper {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border: 1px solid var(--color-border);
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                padding: 0.25rem;
+            }
+            .admin-table-wrapper table {
+                width: 100%;
+                min-width: 0 !important;
+                border-collapse: collapse;
+                margin: 0;
+            }
+            .admin-table-wrapper thead {
+                display: none;
+            }
+            .admin-table-wrapper tr {
+                display: block;
+                border: 1px solid rgba(0, 0, 0, 0.06);
+                border-radius: 0.75rem;
+                margin-bottom: 1rem;
+                padding: 0.5rem 0;
+                background: white;
+            }
+            .admin-table-wrapper td {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                width: 100%;
+                padding: 0.75rem 0.75rem 0.75rem 0;
+                border: none;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+                position: relative;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                box-sizing: border-box;
+            }
+            .admin-table-wrapper td:last-child {
+                border-bottom: none;
+            }
+            .admin-table-wrapper td:before {
+                content: '';
+                width: 40%;
+                flex-shrink: 0;
+                font-weight: 600;
+                color: var(--color-obsidian);
+                padding-right: 0.75rem;
+                white-space: normal;
+                text-align: left;
+            }
+            .admin-table-wrapper td:nth-of-type(1):before { content: 'Name'; }
+            .admin-table-wrapper td:nth-of-type(2):before { content: 'Message'; }
+            .admin-table-wrapper td:nth-of-type(3):before { content: 'Status'; }
+            .admin-table-wrapper td:nth-of-type(4):before { content: 'Actions'; }
+            .admin-table-wrapper td > * {
+                width: auto;
+                max-width: 60%;
+            }
+            .action-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: flex-start;
+                width: 100%;
+            }
+            .action-buttons button {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+        }
+    </style>
     <div class="mb-8">
         <h1 style="font-family: var(--font-serif); font-size: 2rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">
             Wishes Manager
@@ -58,7 +136,7 @@
 
     {{-- Wishes Table --}}
     @if ($wishes->count() > 0)
-        <div style="background: white; border: 1px solid var(--color-border);">
+        <div class="admin-table-wrapper" style="background: white; border: 1px solid var(--color-border); overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse;">
                 <thead>
                     <tr style="border-bottom: 1px solid var(--color-border); background: #fafafa;">
@@ -87,17 +165,18 @@
                                 @endif
                             </td>
                             <td style="padding: 1rem; text-align: center;">
+                                <div class="action-buttons">
                                 @if (!$wish->is_visible)
                                     <button
                                         wire:click="approve({{ $wish->id }})"
-                                        style="background: none; border: none; color: var(--color-gold); cursor: pointer; font-weight: 500; font-size: 0.875rem; text-decoration: underline; margin-right: 1rem;"
+                                        style="background: none; border: none; color: var(--color-gold); cursor: pointer; font-weight: 500; font-size: 0.875rem; text-decoration: underline;"
                                     >
                                         Approve
                                     </button>
                                 @else
                                     <button
                                         wire:click="reject({{ $wish->id }})"
-                                        style="background: none; border: none; color: #999; cursor: pointer; font-weight: 500; font-size: 0.875rem; text-decoration: underline; margin-right: 1rem;"
+                                        style="background: none; border: none; color: #999; cursor: pointer; font-weight: 500; font-size: 0.875rem; text-decoration: underline;"
                                     >
                                         Hide
                                     </button>
@@ -110,6 +189,7 @@
                                 >
                                     Delete
                                 </button>
+                            </div>
                             </td>
                         </tr>
                     @endforeach

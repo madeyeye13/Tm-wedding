@@ -24,7 +24,8 @@ class RsvpConfirmation extends Mailable
             view: 'emails.rsvp-confirmation',
             with: [
                 'rsvp' => $this->rsvp,
-                'qrCode' => $this->rsvp->qr_token ? route('checkin.validate', $this->rsvp->qr_token) : null,
+                'editLink' => url('/rsvp/' . $this->rsvp->edit_token . '/edit'),
+                'eventLocation' => 'Cathedral Church of Good Shepherd, Enugu, Nigeria',
             ],
         );
     }

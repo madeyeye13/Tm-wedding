@@ -6,6 +6,8 @@ use App\Models\Rsvp;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Illuminate\Support\Facades\Mail;
+
 
 #[Layout('layouts.frontend')]
 class RsvpEdit extends Component
@@ -92,7 +94,7 @@ class RsvpEdit extends Component
         session()->put('rsvp_edit_confirmation_code', $code);
 
         // Send code to guest's email
-        \Mail::to($this->rsvp->email)->send(new \App\Mail\RsvpEditConfirmationCode($code, $this->rsvp));
+        Mail::to($this->rsvp->email)->send(new \App\Mail\RsvpEditConfirmationCode($code, $this->rsvp));
 
         $this->step = 'confirm';
     }
@@ -120,8 +122,8 @@ class RsvpEdit extends Component
         ]);
 
         // Send confirmation emails
-        \Mail::to($this->rsvp->email)->send(new \App\Mail\RsvpEditConfirmation($this->rsvp));
-        \Mail::to('mannaonunkwo@gmail.com')->send(new \App\Mail\RsvpNotificationToCouple($this->rsvp, 'updated'));
+        Mail::to($this->rsvp->email)->send(new \App\Mail\RsvpEditConfirmation($this->rsvp));
+        Mail::to('mikkygraphix14@gmail.com')->send(new \App\Mail\RsvpNotificationToCouple($this->rsvp, 'updated'));
 
         // Clean up session
         session()->forget(['rsvp_edit_data', 'rsvp_edit_token', 'rsvp_edit_confirmation_code']);

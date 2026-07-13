@@ -14,7 +14,7 @@ class RsvpEditConfirmation extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your RSVP Has Been Updated — Tochi & Manna Wedding',
+            subject: 'Your RSVP Updated — Tochi & Manna Wedding',
         );
     }
 
@@ -24,7 +24,7 @@ class RsvpEditConfirmation extends Mailable
             view: 'emails.rsvp-edit-confirmation',
             with: [
                 'rsvp' => $this->rsvp,
-                'editLink' => route('rsvp.edit', $this->rsvp->edit_token),
+                'editLink' => url('/rsvp/' . $this->rsvp->edit_token . '/edit'),
                 'eventLocation' => 'Cathedral Church of Good Shepherd, Enugu, Nigeria',
             ],
         );

@@ -1,5 +1,29 @@
 <div>
+<div>
     <div class="mb-8">
+    <style>
+        @media (max-width: 768px) {
+            .admin-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border: 1px solid var(--color-border);
+            }
+            .admin-table-wrapper table {
+                min-width: 900px;
+            }
+            .admin-table-wrapper thead th {
+                font-size: 0.8125rem !important;
+                padding: 0.75rem !important;
+            }
+            .admin-table-wrapper tbody td {
+                font-size: 0.8125rem !important;
+                padding: 0.75rem !important;
+            }
+            .responsive-two-col {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
         <h1 style="font-family: var(--font-serif); font-size: 2.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">
             Check-in Scanner
         </h1>
@@ -8,7 +32,7 @@
         </p>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <div class="responsive-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
         {{-- LEFT COLUMN: PIN & Scanner --}}
         <div>
             @if (!$pinAuthenticated)

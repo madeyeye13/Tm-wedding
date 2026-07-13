@@ -1,140 +1,171 @@
 <div>
     {{-- Hero --}}
-    <section style="background: white; padding: 4rem 1rem; border-bottom: 1px solid var(--color-border);">
-        <div class="container-tight px-gutter text-center">
-            <p class="section-eyebrow mb-3">Moments</p>
-            <h1 style="font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3rem); color: var(--color-obsidian); margin-bottom: 1rem;">
-                Photo Gallery
-            </h1>
-            <p style="color: var(--color-muted); font-size: 0.9375rem; line-height: 1.8; max-width: 500px; margin-left: auto; margin-right: auto;">
-                Beautiful moments captured on Tochi & Manna's special day.
-            </p>
-        </div>
-    </section>
+    <div class="text-center py-20 px-6" style="background: var(--color-obsidian);">
+        <p class="section-eyebrow mb-3" style="color: var(--color-gold-light);">Our Moments</p>
+        <h1 class="section-title" style="color: #fff;">Photo Gallery</h1>
+    </div>
 
-    {{-- Content --}}
-    <section style="background: var(--color-ivory); padding: 3rem 1rem;">
-        <div class="container-tight px-gutter">
-            @if (!$authenticated && $needsPassword)
-                {{-- Password Form --}}
-                <div style="max-width: 400px; margin: 0 auto;">
-                    <div style="background: white; border: 1px solid var(--color-border); padding: 2rem;">
-                        <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 1rem;">
-                            Protected Gallery
-                        </h2>
-                        <p style="color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 1.5rem;">
-                            Enter the gallery password to view photos.
-                        </p>
+    <section class="py-16 px-6" style="background: var(--color-ivory);">
+        <div class="max-w-7xl mx-auto">
 
-                        <form wire:submit.prevent="unlockGallery">
-                            <div>
-                                <label class="form-label">Password</label>
-                                <input
-                                    type="password"
-                                    wire:model="password"
-                                    placeholder="Enter password"
-                                    class="form-input"
-                                    autofocus
-                                >
-                                @if ($wrongPassword)
-                                    <p style="color: #ef4444; font-size: 0.875rem; margin-top: 0.5rem;">
-                                        Invalid password. Please try again.
-                                    </p>
+            @if(!$authenticated)
+                {{-- Password Gate --}}
+                <div class="max-w-sm mx-auto text-center py-16">
+                    <div style="width:56px;height:56px;border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+                        <svg class="w-6 h-6" style="color: var(--color-gold);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <h2 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 0.75rem;">Gallery is Private</h2>
+                    <p style="color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 2rem;">Enter the password to view our photos.</p>
+
+                    <form wire:submit.prevent="unlockGallery" class="space-y-4 text-left">
+                        <div>
+                            <label class="form-label">Password</label>
+                            <input wire:model="password" type="password" placeholder="Enter gallery password" class="form-input" style="{{ $wrongPassword ? 'border-color:#ef4444;' : '' }}">
+                            @if($wrongPassword)
+                                <p class="text-red-500 text-xs mt-1">Incorrect password. Please try again.</p>
+                            @endif
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm" style="color: var(--color-muted);">
+                            <input wire:model="rememberMe" type="checkbox" class="w-4 h-4 accent-[var(--color-gold)]">
+                            Remember me on this device
+                        </label>
+                        <button type="submit" class="btn-gold w-full">Unlock Gallery</button>
+                    </form>
+                </div>
+
+            @else
+                {{-- Gallery Grid + Lightbox --}}
+                <div x-data="galleryLightbox()"
+                     @keydown.escape.window="if(isOpen) close()"
+                     @keydown.arrow-right.window="if(isOpen) next()"
+                     @keydown.arrow-left.window="if(isOpen) prev()">
+
+                    @if($images->count())
+                        {{-- Count + page info --}}
+                        <div class="flex items-center justify-between mb-5">
+                            <p class="text-xs uppercase tracking-widest" style="color:var(--color-muted);">
+                                {{ $images->total() }} {{ $images->total() === 1 ? 'photo' : 'photos' }}
+                            </p>
+                            @if($images->hasPages())
+                                <p class="text-xs" style="color:var(--color-muted);">
+                                    Page {{ $images->currentPage() }} of {{ $images->lastPage() }}
+                                </p>
+                            @endif
+                        </div>
+
+                        {{-- Grid --}}
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;margin-bottom:2rem;">
+                            @foreach($images as $index => $image)
+                                <div class="relative overflow-hidden cursor-pointer group" style="aspect-ratio:1;" wire:key="gimg-{{ $image->id }}" @click="open({{ $loop->index }})">
+                                    <img src="{{ $image->url }}" alt="{{ $image->caption ?? 'Wedding photo ' . ($loop->index + 1) }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;border:1px solid var(--color-border);" class="group-hover:scale-105" loading="lazy">
+                                    <div style="position:absolute;inset:0;background:rgba(0,0,0,0);transition:background 0.2s;" class="group-hover:bg-black/20 flex items-center justify-center">
+                                        <svg class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                                        </svg>
+                                    </div>
+                                    @if(!$image->active)
+                                        <div style="position:absolute;top:4px;left:4px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;padding:2px 6px;">Hidden</div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- Pagination --}}
+                        @if($images->hasPages())
+                            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2rem;flex-wrap:wrap;">
+                                @if($images->onFirstPage())
+                                    <span style="padding:6px 16px;border:1px solid var(--color-border);font-size:12px;opacity:0.4;cursor:not-allowed;">← Prev</span>
+                                @else
+                                    <button wire:click="previousPage" style="padding:6px 16px;border:1px solid var(--color-border);font-size:12px;cursor:pointer;background:none;" class="hover:border-[var(--color-gold)] transition-colors">← Prev</button>
+                                @endif
+
+                                @foreach($images->getUrlRange(1, $images->lastPage()) as $page => $url)
+                                    @if($page == $images->currentPage())
+                                        <span style="padding:6px 12px;border:1px solid var(--color-obsidian);background:var(--color-obsidian);color:#fff;font-size:12px;">{{ $page }}</span>
+                                    @elseif(abs($page - $images->currentPage()) <= 2)
+                                        <button wire:click="gotoPage({{ $page }})" style="padding:6px 12px;border:1px solid var(--color-border);font-size:12px;cursor:pointer;background:none;" class="hover:border-[var(--color-gold)] transition-colors">{{ $page }}</button>
+                                    @endif
+                                @endforeach
+
+                                @if($images->hasMorePages())
+                                    <button wire:click="nextPage" style="padding:6px 16px;border:1px solid var(--color-border);font-size:12px;cursor:pointer;background:none;" class="hover:border-[var(--color-gold)] transition-colors">Next →</button>
+                                @else
+                                    <span style="padding:6px 16px;border:1px solid var(--color-border);font-size:12px;opacity:0.4;cursor:not-allowed;">Next →</span>
                                 @endif
                             </div>
+                        @endif
 
-                            <div style="display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0;">
-                                <input
-                                    type="checkbox"
-                                    wire:model="rememberMe"
-                                    id="remember"
-                                    style="width: 1rem; height: 1rem;"
-                                >
-                                <label for="remember" style="font-size: 0.875rem; cursor: pointer; margin: 0;">
-                                    Remember for 30 days
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn-gold w-full" style="padding: 0.75rem;">
-                                View Gallery
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @else
-                {{-- Gallery Grid --}}
-                <div x-data="{ open: false, src: '', images: {{ json_encode($imagesData) }}, currentIndex: 0 }">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
-                        @forelse ($images as $index => $image)
-                            <div style="cursor: pointer; overflow: hidden; aspect-ratio: 1;" @click="open = true; currentIndex = {{ $index }}; src = images[{{ $index }}].url;">
-                                <img
-                                    src="{{ $image->getThumbnailAttribute() }}"
-                                    alt="Gallery photo"
-                                    style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; border: 1px solid var(--color-border);"
-                                    @mouseenter="$el.style.transform = 'scale(1.05)'"
-                                    @mouseleave="$el.style.transform = 'scale(1)'"
-                                >
-                            </div>
-                        @empty
-                            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
-                                <p style="color: var(--color-muted); font-size: 0.9375rem;">
-                                    No photos yet.
-                                </p>
-                            </div>
-                        @endforelse
-                    </div>
-
-                    {{-- Pagination --}}
-                    @if ($images instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                        <div class="mt-8" style="text-align: center;">
-                            {{ $images->links() }}
+                    @else
+                        <div class="text-center py-24" style="color: var(--color-muted);">
+                            <svg class="w-12 h-12 mx-auto mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-sm">Gallery photos will be added soon.</p>
                         </div>
                     @endif
 
                     {{-- Lightbox --}}
-                    <div x-show="open" @click="open = false" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); display: flex; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out;">
-                        <div @click.stop style="position: relative; width: 90%; max-height: 90vh; display: flex; flex-direction: column; cursor: default;">
-                            {{-- Image --}}
-                            <img :src="src" style="width: 100%; height: auto; max-height: calc(90vh - 60px); object-fit: contain;">
+                    <div x-show="isOpen" x-cloak x-transition.opacity style="position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.93);" @click.self="close()">
 
-                            {{-- Caption --}}
-                            <div x-show="images[currentIndex].caption" style="padding: 1rem; background: rgba(0, 0, 0, 0.7); color: white; font-size: 0.9375rem; text-align: center;">
-                                <p x-text="images[currentIndex].caption" style="margin: 0;"></p>
-                            </div>
-
-                            {{-- Navigation --}}
-                            <div style="position: absolute; top: 50%; left: 0; right: 0; display: flex; justify-content: space-between; padding: 1rem; pointer-events: none;">
-                                <button
-                                    @click.stop="currentIndex = (currentIndex - 1 + images.length) % images.length; src = images[currentIndex].url;"
-                                    style="pointer-events: auto; background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"
-                                    @mouseover="$el.style.background = 'rgba(255, 255, 255, 0.3)'"
-                                    @mouseout="$el.style.background = 'rgba(255, 255, 255, 0.2)'"
-                                >
-                                    ‹
-                                </button>
-                                <button
-                                    @click.stop="currentIndex = (currentIndex + 1) % images.length; src = images[currentIndex].url;"
-                                    style="pointer-events: auto; background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"
-                                    @mouseover="$el.style.background = 'rgba(255, 255, 255, 0.3)'"
-                                    @mouseout="$el.style.background = 'rgba(255, 255, 255, 0.2)'"
-                                >
-                                    ›
-                                </button>
-                            </div>
-
-                            {{-- Close --}}
-                            <button @click="open = false" style="position: absolute; top: -40px; right: 0; background: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                                ×
+                        {{-- Top controls --}}
+                        <div style="position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;padding:12px 16px;gap:8px;z-index:10;">
+                            <button @click="zoomOut()" style="color:rgba(255,255,255,0.6);padding:8px;background:rgba(0,0,0,0.3);border:none;cursor:pointer;border-radius:50%;">
+                                <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"/></svg>
                             </button>
+                            <span style="color:rgba(255,255,255,0.6);font-size:13px;padding:4px 12px;background:rgba(0,0,0,0.3);">
+                                <span x-text="current + 1"></span> / <span x-text="images.length"></span>
+                            </span>
+                            <button @click="zoomIn()" style="color:rgba(255,255,255,0.6);padding:8px;background:rgba(0,0,0,0.3);border:none;cursor:pointer;border-radius:50%;">
+                                <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                            </button>
+                            <button @click="close()" style="color:rgba(255,255,255,0.7);padding:8px;background:none;border:none;cursor:pointer;">
+                                <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
 
-                            {{-- Counter --}}
-                            <div style="position: absolute; bottom: 1rem; right: 1rem; background: rgba(0, 0, 0, 0.7); color: white; padding: 0.5rem 1rem; font-size: 0.875rem; border-radius: 4px;">
-                                <span x-text="`${currentIndex + 1} / ${images.length}`"></span>
-                            </div>
+                        {{-- Prev --}}
+                        <button @click="prev()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.7);padding:12px;background:none;border:none;cursor:pointer;z-index:10;">
+                            <svg style="width:36px;height:36px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+
+                        {{-- Image --}}
+                        <div style="max-width:90vw;max-height:85vh;display:flex;align-items:center;justify-content:center;padding:60px 80px 40px;">
+                            <img :src="images[current]?.url" :alt="images[current]?.caption" :style="'max-width:100%;max-height:80vh;object-fit:contain;transform:scale(' + zoomLevel + ');transition:transform 0.2s;'">
+                        </div>
+
+                        {{-- Next --}}
+                        <button @click="next()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.7);padding:12px;background:none;border:none;cursor:pointer;z-index:10;">
+                            <svg style="width:36px;height:36px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+
+                        {{-- Caption --}}
+                        <div style="position:absolute;bottom:12px;left:0;right:0;text-align:center;">
+                            <p x-show="images[current]?.caption" x-text="images[current]?.caption" style="color:rgba(255,255,255,0.6);font-size:13px;"></p>
                         </div>
                     </div>
                 </div>
             @endif
+
         </div>
     </section>
+
+    <script>
+    function galleryLightbox() {
+        const images = @json($imagesData);
+        return {
+            images,
+            isOpen:    false,
+            current:   0,
+            zoomLevel: 1,
+            open(i)    { this.current = i; this.isOpen = true; this.zoomLevel = 1; document.body.style.overflow = 'hidden'; },
+            close()    { this.isOpen = false; document.body.style.overflow = ''; },
+            next()     { this.current = (this.current + 1) % this.images.length; this.zoomLevel = 1; },
+            prev()     { this.current = (this.current - 1 + this.images.length) % this.images.length; this.zoomLevel = 1; },
+            zoomIn()   { if (this.zoomLevel < 3) this.zoomLevel = Math.round((this.zoomLevel + 0.25) * 100) / 100; },
+            zoomOut()  { if (this.zoomLevel > 0.5) this.zoomLevel = Math.round((this.zoomLevel - 0.25) * 100) / 100; },
+        }
+    }
+    </script>
 </div>

@@ -48,14 +48,58 @@ class WishesPage extends Component
         $this->submitted = false;
     }
 
+    public function react(int $wishId, string $reactionType): void
+    {
+        $wish = Wish::findOrFail($wishId);
+        
+        // Get reactions from session
+        $sessionKey = "wish_reactions_" . request()->ip();
+        $reactions = session()->get($sessionKey, []);
+        
+        $reactionKey = "{$wishId}_{$reactionType}";
+        
+        if (isset($reactions[$reactionKey])) {
+            // Already reacted - remove it
+            unset($reactions[$reactionKey]);
+            if ($reactionType === 'heart') {
+                $wish->decrement('heart_count');
+            } else {
+                $wish->decrement('congrats_count');
+            }
+        } else {
+            // New reaction - add it
+            $reactions[$reactionKey] = true;
+            if ($reactionType === 'heart') {
+                $wish->increment('heart_count');
+            } else {
+                $wish->increment('congrats_count');
+            }
+        }
+        
+        session()->put($sessionKey, $reactions);
+    }
+
     public function render()
     {
         $approvedWishes = Wish::where('is_visible', true)
             ->latest('created_at')
             ->paginate(9);
 
+        // Get user's reactions from session
+        $sessionKey = "wish_reactions_" . request()->ip();
+        $reactions = session()->get($sessionKey, []);
+        
+        $myReactions = collect();
+        foreach ($approvedWishes as $wish) {
+            $myReactions[$wish->id] = collect([
+                'heart' => isset($reactions["{$wish->id}_heart"]),
+                'congrats' => isset($reactions["{$wish->id}_congrats"]),
+            ]);
+        }
+
         return view('livewire.public.wishes-page', [
             'wishes' => $approvedWishes,
+            'myReactions' => $myReactions,
         ]);
     }
 }

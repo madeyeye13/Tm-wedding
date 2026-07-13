@@ -1,39 +1,27 @@
-<div>
-    {{-- Hero Section --}}
-    <section class="py-20 md:py-24 bg-white border-b border-border">
-        <div class="container-tight px-gutter text-center">
-            <p class="section-eyebrow mb-3">We'd Love to Have You</p>
-            <h1 style="font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3rem); color: var(--color-obsidian); margin-bottom: 1rem;">
-                RSVP for Our Wedding
-            </h1>
-            <p style="color: var(--color-muted); font-size: 0.9375rem; line-height: 1.8; max-width: 500px; margin-left: auto; margin-right: auto;">
-                Please let us know if you'll be celebrating with us. You can update your response anytime.
-            </p>
+<div style="background: linear-gradient(135deg, var(--color-ivory), white); min-height: 100vh; padding: 3rem 1rem;">
+    <section style="max-width: 600px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h1 style="font-family: var(--font-serif); font-size: 2.5rem; color: var(--color-obsidian); margin: 0 0 0.5rem;">Tochi & Manna</h1>
+            <p style="color: var(--color-muted); font-size: 0.9375rem; letter-spacing: 0.1em; text-transform: uppercase;">RSVP</p>
         </div>
-    </section>
 
-    {{-- Form Container --}}
-    <section class="section-gutter bg-ivory">
-        <div class="container-tight">
-            {{-- Form Card --}}
-            <div style="max-width: 500px; margin: 0 auto; background: white; border: 1px solid var(--color-border); padding: 2.5rem;">
-
-                {{-- Step 1: Email --}}
+        <div style="background: white; border: 1px solid var(--color-border); padding: 2.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div wire:loading.class="opacity-50 pointer-events-none" class="transition-opacity">
+                {{-- Step 1: Email Lookup --}}
                 @if ($step === 'email')
                     <div>
                         <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">Let's Start</h2>
-                        <p style="color: var(--color-muted); margin-bottom: 2rem;">We'll look up your information or create a new RSVP.</p>
+                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Enter your email to begin your RSVP.</p>
 
                         <form wire:submit.prevent="checkEmail" class="space-y-5">
                             <div>
-                                <label class="form-label">Email Address</label>
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Email Address</label>
                                 <input
                                     type="email"
                                     wire:model="email"
-                                    placeholder="your@email.com"
-                                    class="form-input"
-                                    autofocus
-                                >
+                                    placeholder="you@example.com"
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit;"
+                                />
                                 @error('email') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 
@@ -47,76 +35,59 @@
                                 <span wire:loading>Checking...</span>
                             </button>
                         </form>
-
-                        @if ($existingRsvp)
-                            <div style="background: #fef3c7; border: 1px solid #fcd34d; padding: 1rem; margin-top: 1.5rem; text-align: center;">
-                                <p style="color: #92400e; font-size: 0.875rem; margin: 0;">
-                                    ✓ Found your RSVP. Let's update it!
-                                </p>
-                            </div>
-                        @endif
                     </div>
                 @endif
 
-                {{-- Step 2: Details --}}
+                {{-- Step 2: Personal Details --}}
                 @if ($step === 'details')
                     <div>
+                        <button type="button" wire:click="previousStep" style="background: none; border: none; color: var(--color-gold); cursor: pointer; font-weight: 600; padding: 0; margin-bottom: 1.5rem;">← Back</button>
                         <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">Your Details</h2>
-                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Help us know how to reach you.</p>
+                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Help us know who you are.</p>
 
                         <form wire:submit.prevent="nextStep" class="space-y-5">
                             <div>
-                                <label class="form-label">Full Name *</label>
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Full Name</label>
                                 <input
                                     type="text"
                                     wire:model="full_name"
-                                    placeholder="John Doe"
-                                    class="form-input"
-                                >
+                                    placeholder="Your full name"
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit;"
+                                />
                                 @error('full_name') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 
                             <div>
-                                <label class="form-label">Phone Number</label>
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Phone Number (Optional)</label>
                                 <input
                                     type="tel"
                                     wire:model="phone"
-                                    placeholder="+234 800 123 4567"
-                                    class="form-input"
-                                >
+                                    placeholder="+234..."
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit;"
+                                />
                                 @error('phone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 
                             <div>
-                                <label class="form-label">Your Relationship to the Couple *</label>
-                                <select wire:model="relationship" class="form-input">
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Relationship</label>
+                                <select
+                                    wire:model="relationship"
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit; cursor: pointer;"
+                                >
                                     <option value="">Select...</option>
                                     <option value="family">Family</option>
-                                    <option value="friend-of-groom">Friend of Groom</option>
-                                    <option value="friend-of-bride">Friend of Bride</option>
+                                    <option value="friend">Friend</option>
                                     <option value="colleague">Colleague</option>
                                     <option value="other">Other</option>
                                 </select>
                                 @error('relationship') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;">
-                                <button
-                                    type="button"
-                                    wire:click="previousStep"
-                                    class="btn-outline-gold"
-                                    style="padding: 0.75rem;"
-                                >
-                                    Back
-                                </button>
-                                <button
-                                    type="submit"
-                                    wire:loading.attr="disabled"
-                                    class="btn-gold"
-                                    style="padding: 0.75rem;"
-                                >
-                                    <span wire:loading.remove>Continue</span>
-                                    <span wire:loading>Processing...</span>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <button type="button" wire:click="previousStep" class="btn-outline-gold" style="padding: 0.75rem;">Back</button>
+                                <button type="submit" class="btn-gold" style="padding: 0.75rem;">
+                                    <span wire:loading.remove>Next</span>
+                                    <span wire:loading>Loading...</span>
                                 </button>
                             </div>
                         </form>
@@ -126,110 +97,90 @@
                 {{-- Step 3: Attendance --}}
                 @if ($step === 'attendance')
                     <div>
+                        <button type="button" wire:click="previousStep" style="background: none; border: none; color: var(--color-gold); cursor: pointer; font-weight: 600; padding: 0; margin-bottom: 1.5rem;">← Back</button>
                         <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">Will You Attend?</h2>
-                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Let us know if you'll be joining us.</p>
+                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Your response helps us plan the celebration.</p>
 
-                        <div class="space-y-4">
-                            <label style="display: block; border: 2px solid {{ $attending ? 'var(--color-gold)' : 'var(--color-border)' }}; padding: 1.5rem; cursor: pointer; transition: all 0.2s;">
-                                <div style="display: flex; gap: 1rem; align-items: flex-start;">
-                                    <input
-                                        type="radio"
-                                        wire:model.live="attending"
-                                        :value="true"
-                                        style="margin-top: 0.25rem;"
-                                    >
-                                    <div>
-                                        <p style="font-weight: 600; color: var(--color-obsidian); margin: 0;">✓ Yes, I'll be there!</p>
-                                        <p style="color: var(--color-muted); font-size: 0.875rem; margin-top: 0.25rem;">I'm excited to celebrate with you.</p>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <label style="display: block; border: 2px solid {{ !$attending ? 'var(--color-gold)' : 'var(--color-border)' }}; padding: 1.5rem; cursor: pointer; transition: all 0.2s;">
-                                <div style="display: flex; gap: 1rem; align-items: flex-start;">
-                                    <input
-                                        type="radio"
-                                        wire:model.live="attending"
-                                        :value="false"
-                                        style="margin-top: 0.25rem;"
-                                    >
-                                    <div>
-                                        <p style="font-weight: 600; color: var(--color-obsidian); margin: 0;">✗ I'll be unable to attend</p>
-                                        <p style="color: var(--color-muted); font-size: 0.875rem; margin-top: 0.25rem;">We'll miss you, but we understand.</p>
-                                    </div>
-                                </div>
-                            </label>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                            <button
+                                type="button"
+                                wire:click="$set('attending', true)"
+                                style="flex: 1; padding: 1.5rem; border: 2px solid {{ $attending ? 'var(--color-gold)' : 'var(--color-border)' }}; background: {{ $attending ? 'var(--color-ivory)' : 'white' }}; cursor: pointer; text-align: center; font-weight: 600; color: var(--color-obsidian); transition: all 0.3s;"
+                            >
+                                ✓ Yes, I'll Be There
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="$set('attending', false)"
+                                style="flex: 1; padding: 1.5rem; border: 2px solid {{ !$attending ? 'var(--color-gold)' : 'var(--color-border)' }}; background: {{ !$attending ? 'var(--color-ivory)' : 'white' }}; cursor: pointer; text-align: center; font-weight: 600; color: var(--color-obsidian); transition: all 0.3s;"
+                            >
+                                ✗ Sorry, Can't Make It
+                            </button>
                         </div>
 
                         @if ($attending)
-                            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--color-border);">
-                                <h3 style="font-size: 1.125rem; color: var(--color-obsidian); margin-bottom: 1rem;">Additional Guests</h3>
-                                
+                            <form wire:submit.prevent="nextStep" class="space-y-5">
                                 <div>
-                                    <label class="form-label">How many guests will you bring?</label>
+                                    <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Additional Guests (Optional)</label>
                                     <input
                                         type="number"
                                         wire:model.live="additional_guests"
                                         min="0"
                                         max="9"
-                                        class="form-input"
-                                    >
-                                    <p style="color: var(--color-muted); font-size: 0.8125rem; margin-top: 0.5rem;">You + {{ $additional_guests }} guest(s) = {{ 1 + $additional_guests }} total</p>
+                                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit;"
+                                    />
                                 </div>
 
                                 @if ($additional_guests > 0)
-                                    <div style="margin-top: 1.5rem;">
-                                        <label class="form-label">Guest Names</label>
-                                        <div class="space-y-2">
-                                            @for ($i = 0; $i < $additional_guests; $i++)
-                                                <input
-                                                    type="text"
-                                                    wire:model="additional_guest_names.{{ $i }}"
-                                                    placeholder="Guest {{ $i + 1 }} name"
-                                                    class="form-input"
-                                                >
-                                            @endfor
-                                        </div>
+                                    <div>
+                                        <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.75rem; font-size: 0.9375rem;">Names of Additional Guests</label>
+                                        @foreach (range(0, $additional_guests - 1) as $index)
+                                            <input
+                                                type="text"
+                                                wire:model="additional_guest_names.{{ $index }}"
+                                                placeholder="Guest {{ $index + 1 }}"
+                                                style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit; margin-bottom: 0.5rem;"
+                                            />
+                                        @endforeach
                                     </div>
                                 @endif
-                            </div>
-                        @endif
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;">
-                            <button
-                                type="button"
-                                wire:click="previousStep"
-                                class="btn-outline-gold"
-                                style="padding: 0.75rem;"
-                            >
-                                Back
-                            </button>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <button type="button" wire:click="previousStep" class="btn-outline-gold" style="padding: 0.75rem;">Back</button>
+                                    <button type="submit" class="btn-gold" style="padding: 0.75rem;">
+                                        <span wire:loading.remove>Next</span>
+                                        <span wire:loading>Loading...</span>
+                                    </button>
+                                </div>
+                            </form>
+                        @else
                             <button
                                 type="button"
                                 wire:click="nextStep"
-                                class="btn-gold"
+                                class="btn-gold w-full"
                                 style="padding: 0.75rem;"
                             >
                                 Continue
                             </button>
-                        </div>
+                        @endif
                     </div>
                 @endif
 
                 {{-- Step 4: Message --}}
                 @if ($step === 'message')
                     <div>
-                        <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">Share a Message</h2>
-                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Optional: Leave us a note or well-wishes.</p>
+                        <button type="button" wire:click="previousStep" style="background: none; border: none; color: var(--color-gold); cursor: pointer; font-weight: 600; padding: 0; margin-bottom: 1.5rem;">← Back</button>
+                        <h2 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-obsidian); margin-bottom: 0.5rem;">Anything to Add?</h2>
+                        <p style="color: var(--color-muted); margin-bottom: 2rem;">Your message is optional but appreciated!</p>
 
                         <form wire:submit.prevent="nextStep" class="space-y-5">
                             <div>
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Message</label>
                                 <textarea
                                     wire:model="message"
-                                    placeholder="Share your thoughts, wishes, or let us know of any dietary restrictions..."
-                                    class="form-input"
-                                    rows="6"
-                                    style="resize: vertical; min-height: 150px;"
+                                    placeholder="Share your thoughts, dietary restrictions, or well-wishes..."
+                                    rows="5"
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: inherit; resize: vertical;"
                                 ></textarea>
                                 @error('message') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -265,21 +216,19 @@
 
                         <form wire:submit.prevent="verifyConfirmationCode" class="space-y-5">
                             <div>
-                                <label class="form-label">Confirmation Code</label>
+                                <label style="display: block; font-weight: 600; color: var(--color-obsidian); margin-bottom: 0.5rem; font-size: 0.9375rem;">Confirmation Code</label>
                                 <input
                                     type="text"
                                     wire:model="confirmationCode"
                                     placeholder="000000"
                                     maxlength="6"
-                                    class="form-input"
-                                    style="text-align: center; font-size: 1.5rem; letter-spacing: 0.2em; font-family: monospace;"
-                                >
+                                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); background: white; font-size: 0.9375rem; font-family: monospace; text-align: center; letter-spacing: 0.1em; font-family: inherit;"
+                                />
                                 @error('confirmationCode') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                                <p style="color: var(--color-muted); font-size: 0.75rem; margin-top: 0.5rem;">
+                                    Code expires in 30 minutes.
+                                </p>
                             </div>
-
-                            <p style="color: var(--color-muted); font-size: 0.875rem; text-align: center;">
-                                Code expires in 30 minutes.
-                            </p>
 
                             <button
                                 type="submit"
@@ -301,9 +250,23 @@
                         <h2 style="font-family: var(--font-serif); font-size: 1.75rem; color: var(--color-obsidian); margin-bottom: 1rem;">
                             Thank You!
                         </h2>
+
                         <p style="color: var(--color-muted); margin-bottom: 2rem;">
-                            Your RSVP confirmed. Check your email for details and your check-in QR code.
+                            Your RSVP confirmed. Check your email for details.
                         </p>
+
+                        @if ($existingRsvp->attending && $qrCode)
+                            <div style="background: var(--color-ivory); border: 2px dashed var(--color-border); padding: 2rem; margin: 2rem 0; text-align: center;">
+                                <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0 0 1rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Your Check-in QR Code</p>
+                                <div style="background: white; padding: 1rem; display: inline-block; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+                                    {!! $qrCode !!}
+                                </div>
+                                <p style="font-size: 0.75rem; color: var(--color-muted); margin-top: 1rem;">Scan at the venue for quick check-in</p>
+                                <a href="{{ route('qr.download', $existingRsvp->qr_token) }}" style="display: inline-block; background: var(--color-gold); color: var(--color-obsidian); padding: 0.75rem 1.5rem; text-decoration: none; font-weight: 600; margin-top: 1rem; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; border: none; cursor: pointer;">
+                                    📥 Download QR Code
+                                </a>
+                            </div>
+                        @endif
 
                         <div style="background: var(--color-ivory); border: 1px solid var(--color-border); padding: 1.5rem; margin: 1.5rem 0; text-align: left;">
                             <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
@@ -327,7 +290,6 @@
                         </div>
                     </div>
                 @endif
-
             </div>
         </div>
     </section>

@@ -1,7 +1,5 @@
 @php
-$setting = \App\Models\Setting::current();
 $eventDate = 'December 22, 2026';
-$eventLocation = 'Cathedral Church of Good Shepherd, Enugu, Nigeria';
 @endphp
 
 <!DOCTYPE html>
@@ -22,9 +20,10 @@ $eventLocation = 'Cathedral Church of Good Shepherd, Enugu, Nigeria';
         .info-row:last-child { border-bottom: none; }
         .info-label { color: #6b6b6b; font-weight: 600; }
         .info-value { color: #0d0d0d; text-align: right; }
-        .qr-section { text-align: center; margin: 2rem 0; }
-        .qr-image { max-width: 200px; margin: 1rem 0; }
+        .qr-section { text-align: center; margin: 2rem 0; background: #faf7f2; border-left: 4px solid #c9a84c; padding: 1.5rem; }
+        .qr-token { margin: 1rem 0; font-family: monospace; background: white; padding: 1rem; word-break: break-all; color: #0d0d0d; border: 1px solid #e2d9c8; font-size: 0.85rem; font-weight: 600; }
         .btn { display: inline-block; background: #c9a84c; color: #0d0d0d; padding: 1rem 2rem; text-decoration: none; margin-top: 1.5rem; font-weight: 600; text-align: center; }
+        .btn-secondary { background: #c9a84c; color: #0d0d0d; padding: 0.75rem 1.5rem; text-decoration: none; font-weight: 600; display: inline-block; }
         .footer { background: #1c1c1c; color: #999; padding: 2rem; text-align: center; font-size: 0.875rem; }
         .divider { height: 1px; background: #e2d9c8; margin: 2rem 0; }
         .accent-gold { color: #c9a84c; }
@@ -95,22 +94,29 @@ $eventLocation = 'Cathedral Church of Good Shepherd, Enugu, Nigeria';
 
             @if ($rsvp->attending && $rsvp->qr_token)
                 <h2>Your Check-in Code</h2>
-                <p>Please save or print the QR code below. You'll need it for check-in on the day of the celebration.</p>
-                
                 <div class="qr-section">
-                    <div class="qr-image">
-                        {!! QrCode::size(200)->generate(route('checkin.validate', $rsvp->qr_token)) !!}
-                    </div>
-                    <p style="font-size: 0.875rem; color: #6b6b6b;">Scan this code at the venue for quick check-in</p>
+                    <p style="margin: 0 0 1rem; color: #0d0d0d;">
+                        Please save or print your check-in token below. You'll need it for quick check-in on the day of the celebration.
+                    </p>
+                    <p style="margin: 0.5rem 0 0; color: #6b6b6b; font-size: 0.875rem; font-weight: 600;">Your Check-in Token:</p>
+                    <div class="qr-token">{{ $rsvp->qr_token }}</div>
+
+                    <p style="margin-top: 1rem; text-align: center;">
+                        <a href="{{ url('/qr/' . $rsvp->qr_token) }}" class="btn-secondary" style="border: 1px solid #c9a84c;">View & Download QR Code</a>
+                    </p>
+
+                    <p style="margin-top: 0.5rem; font-size: 0.875rem; color: #6b6b6b; text-align: center;">
+                        Click the link above to view your QR code online or download for printing
+                    </p>
                 </div>
             @endif
 
             <div class="divider"></div>
 
-            <h2>Manage Your RSVP</h2>
-            <p>Need to make changes? You can edit your response anytime before the wedding.</p>
+            <h2>Need to Make Changes?</h2>
+            <p>You can update your response anytime before the wedding by using your personal edit link.</p>
             
-            <a href="{{ route('rsvp.edit', $rsvp->edit_token) }}" class="btn">Update Your Response</a>
+            <a href="{{ $editLink }}" class="btn">Update Your RSVP</a>
 
             <p style="margin-top: 2rem; color: #6b6b6b; font-size: 0.9rem;">
                 If you have any questions or special accommodations needed, please don't hesitate to reach out.

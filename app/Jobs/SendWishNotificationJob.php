@@ -20,7 +20,7 @@ class SendWishNotificationJob implements ShouldQueue
 
     public function handle(): void
     {
-        $coupleEmail = 'mannaonunkwo@gmail.com';
+        $coupleEmail = 'mikkygraphix14@gmail.com';
 
         Mail::send('emails.new-wish-notification', [
             'wish' => $this->wish,

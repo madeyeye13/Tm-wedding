@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ isset($title) ? $title . ' — Manna & Tochi' : 'Manna & Tochi' }}</title>
-    <meta name="description" content="{{ isset($description) ? $description : 'Manna & Tochi\' wedding celebration' }}">
+    <title>{{ isset($title) ? $title . ' — Tochi & Manna' : 'Tochi & Manna' }}</title>
+    <meta name="description" content="{{ isset($description) ? $description : 'Tochi & Manna wedding celebration' }}">
+    
+    {{-- Favicon --}}
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 
     <x-theme-provider />
 
@@ -15,8 +18,9 @@
     {{-- Navigation Header (White, sticky, no margin) --}}
     <nav class="sticky top-0 z-40 bg-white border-b border-border">
         <div class="max-w-7xl mx-auto px-gutter py-4 flex items-center justify-between gap-8">
-            {{-- Logo Left --}}
-            <a href="/" class="flex-shrink-0">
+            {{-- Logo & Text Left --}}
+            <a href="/" class="flex-shrink-0 flex items-center gap-3">
+                <img src="{{ asset('images/logo.png') }}" alt="Tochi & Manna" style="height: 40px; width: auto;">
                 <span style="font-family: var(--font-serif); color: var(--color-gold); font-size: 1.125rem; letter-spacing: 0.05em; font-weight: 500;">Tochi & Manna</span>
             </a>
 
@@ -71,11 +75,11 @@
 
     {{-- Page Content (no padding at top) --}}
     <main>
-        @isset($slot)
-            {{ $slot }}
-        @else
+        @hasSection('content')
             @yield('content')
-        @endisset
+        @else
+            {{ $slot }}
+        @endif
     </main>
 
     {{-- Footer (Black) --}}
@@ -120,7 +124,7 @@
 
             <div class="border-t border-white/10 pt-6 text-center">
                 <p class="text-xs text-white/40">
-                    &copy; {{ date('Y') }} Manna & Tochi. All rights reserved.
+                    &copy; {{ date('Y') }} Tochi & Manna. All rights reserved.
                 </p>
             </div>
         </div>

@@ -4,10 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * PUBLIC FRONTEND ROUTES
- * These render views using the 'layouts.frontend' layout
  */
 
-// Home page — will be a Livewire component or static Blade view
+// Home page
 Route::get('/', function () {
     return view('pages.home');
 })->name('home');
@@ -24,14 +23,12 @@ Route::get('/gallery', \App\Livewire\Public\GalleryPage::class)->name('gallery')
 Route::get('/wishes', \App\Livewire\Public\WishesPage::class)->name('wishes');
 
 // Gifts page
-Route::get('/gifts', function () {
-    return view('pages.gifts');
-})->name('gifts');
+Route::get('/gifts', \App\Livewire\Public\GiftsPage::class)->name('gifts');
 
-// Memories page (conditionally visible based on settings)
-Route::get('/memories', function () {
-    return view('pages.memories');
-})->name('memories');
+// Memories page (guest uploads)
+Route::get('/memories', \App\Livewire\Public\MemoriesPage::class)->name('memories');
+
+
 
 /**
  * GUEST-FACING RSVP ROUTES
@@ -39,16 +36,20 @@ Route::get('/memories', function () {
  */
 
 // Initial RSVP form (create new RSVP)
-// Livewire component: App\Livewire\Rsvp\RsvpForm
 Route::get('/rsvp', \App\Livewire\Rsvp\RsvpForm::class)->name('rsvp.create');
 
 // Guest edit their own RSVP via magic link token
-// Livewire component: App\Livewire\Rsvp\RsvpEdit
 Route::get('/rsvp/{token}/edit', \App\Livewire\Rsvp\RsvpEdit::class)->name('rsvp.edit');
 
-// Guest check-in validation page (guest scans QR code and sees their info)
-// Livewire component: App\Livewire\CheckIn\GuestCheckInValidate
+// Guest check-in validation page
 Route::get('/checkin/{token}', \App\Livewire\CheckIn\GuestCheckInValidate::class)->name('checkin.validate');
+
+/**
+ * QR CODE ROUTES
+ * Guest access to view and download QR codes
+ */
+Route::get('/qr/{qrToken}', [\App\Http\Controllers\QrCodeDisplayController::class, 'show'])->name('qr.show');
+Route::get('/qr/{qrToken}/download', [\App\Http\Controllers\QrCodeDisplayController::class, 'download'])->name('qr.download');
 
 /**
  * ADMIN DASHBOARD ROUTES
@@ -87,25 +88,32 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
     // Wishes Management
     Route::get('/wishes', \App\Livewire\Admin\WishManager::class)->name('admin.wishes');
 
-    // Gifts Management — STAGE 5
-    // Route::get('/gifts', \App\Livewire\Admin\GiftManager::class)->name('admin.gifts');
+    // Memories Management
+    Route::get('/memories', \App\Livewire\Admin\MemoriesManager::class)->name('admin.memories');
+
+    // Gift Accounts Management
+    Route::get('/gift-accounts', \App\Livewire\Admin\GiftAccountManager::class)->name('admin.gift-accounts');
+
+    // Gift Links Management
+    Route::get('/gift-links', \App\Livewire\Admin\GiftLinkManager::class)->name('admin.gift-links');
+
+    // Our Story Management
+    Route::get('/our-story', \App\Livewire\Admin\OurStoryManager::class)->name('admin.our-story');
 
     // Users & Roles — STAGE 3
     // Route::get('/users', \App\Livewire\Admin\UserManager::class)->name('admin.users');
 });
 
 /**
- * GIFT PAYMENT ROUTES (Paystack/Flutterwave)
- * Webhooks for payment callbacks
- * TODO: Uncomment when implementing payment integration
+ * PAYMENT WEBHOOKS
+ * Paystack/Flutterwave callbacks
  */
 
-// Route::post('/webhooks/paystack', \App\Http\Controllers\PaystackWebhookController::class)->name('webhooks.paystack');
-// Route::post('/webhooks/flutterwave', \App\Http\Controllers\FlutterwaveWebhookController::class)->name('webhooks.flutterwave');
+// Payment verification (Paystack callback redirect)
+Route::get('/payment/verify/{reference}', \App\Livewire\Public\PaymentVerification::class)->name('payment.verify');
 
 /**
- * LARAVEL FORTIFY ROUTES (Auth)
- * Login, register, password reset, etc.
- * These are provided by Fortify (installed with Livewire starter kit)
- * Routes: /login, /register, /forgot-password, /reset-password, etc.
+ * PAYMENT WEBHOOKS
+ * Paystack callback endpoint
  */
+Route::post('/webhooks/paystack', [\App\Http\Controllers\PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');

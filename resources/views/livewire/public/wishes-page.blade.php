@@ -113,42 +113,82 @@
     </section>
 
     {{-- Display Wishes Section --}}
-    <section class="section-gutter bg-ivory">
-        <div class="container-tight">
-            <div class="text-center mb-12">
-                <p class="section-eyebrow mb-3">From Our Guests</p>
-                <h2 style="font-family: var(--font-serif); font-size: clamp(1.75rem, 4vw, 2.75rem); color: var(--color-obsidian); margin-bottom: 1rem;">
-                    Wishes Shared
-                </h2>
-                <p style="color: var(--color-muted); font-size: 0.9375rem;">
-                    {{ \App\Models\Wish::where('is_visible', true)->count() }} beautiful wishes from loved ones
-                </p>
-            </div>
-
+    <section style="background: var(--color-ivory); padding: 3rem 1.5rem;">
+        <div style="max-width: 600px; margin: 0 auto;">
             @if ($wishes->count() > 0)
-                {{-- Wishes Grid --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                    @foreach ($wishes as $wish)
-                        <div style="border: 1px solid var(--color-border); padding: 1.75rem; background: white; display: flex; flex-direction: column;">
-                            <p style="font-family: var(--font-serif); font-size: 1.125rem; color: var(--color-gold); margin: 0 0 0.75rem;">
-                                {{ $wish->name }}
-                            </p>
-                            <p style="color: var(--color-muted); font-size: 0.9375rem; line-height: 1.8; margin: 0 0 auto; flex: 1;">
-                                "{{ $wish->message }}"
-                            </p>
-                            <p style="color: #999; font-size: 0.8125rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border);">
-                                {{ $wish->created_at->format('M d, Y') }}
-                            </p>
+                <div style="margin-bottom: 2rem; text-align: center;">
+                    <div style="border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); padding: 1rem 0; margin-bottom: 2rem;">
+                        <p style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-muted); margin: 0;">Wishes from loved ones</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                    @foreach($wishes as $wish)
+                    @php
+                        $userReactions = $myReactions[$wish->id] ?? collect(['heart' => false, 'congrats' => false]);
+                        $hasHeart    = $userReactions['heart'] ?? false;
+                        $hasCongrats = $userReactions['congrats'] ?? false;
+                    @endphp
+                    <div style="border: 1px solid var(--color-border); background: white; padding: 1.5rem;" wire:key="wish-{{ $wish->id }}">
+                        {{-- Message --}}
+                        <p style="font-size: 0.9375rem; line-height: 1.8; color: #3a3a3a; margin-bottom: 1rem; font-style: italic;">
+                            "{{ $wish->message }}"
+                        </p>
+
+                        {{-- Admin Reply --}}
+                        @if($wish->admin_reply)
+                        <div style="margin-top: 1rem; margin-bottom: 1rem; padding-left: 1rem; border-left: 2px solid rgba(201, 168, 76, 0.4);">
+                            <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 0.5rem 0; color: var(--color-gold);">Tochi & Ben replied</p>
+                            <p style="font-size: 0.9375rem; color: #3a3a3a; line-height: 1.7; margin: 0;">{{ $wish->admin_reply }}</p>
                         </div>
+                        @endif
+
+                        {{-- Name & Reactions --}}
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                            <p style="font-size: 0.9375rem; font-weight: 500; color: var(--color-gold); margin: 0;">— {{ $wish->name }}</p>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                                {{-- Heart Button --}}
+                                <button wire:click="react({{ $wish->id }}, 'heart')"
+                                        style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--color-border); background: {{ $hasHeart ? '#fecaca' : 'white' }}; cursor: pointer; transition: all 0.2s; border-color: {{ $hasHeart ? '#fca5a5' : 'var(--color-border)' }}; color: {{ $hasHeart ? '#dc2626' : 'var(--color-muted)' }};">
+                                    <span>{{ $hasHeart ? '❤️' : '🤍' }}</span>
+                                    <span>{{ $wish->heart_count ?? 0 }}</span>
+                                </button>
+
+                                {{-- Congrats Button --}}
+                                <button wire:click="react({{ $wish->id }}, 'congrats')"
+                                        style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--color-border); background: {{ $hasCongrats ? '#fef08a' : 'white' }}; cursor: pointer; transition: all 0.2s; border-color: {{ $hasCongrats ? '#fcd34d' : 'var(--color-border)' }}; color: {{ $hasCongrats ? '#ca8a04' : 'var(--color-muted)' }};">
+                                    <span>🎊</span>
+                                    <span>{{ $wish->congrats_count ?? 0 }}</span>
+                                </button>
+
+                                {{-- Timestamp --}}
+                                <p style="font-size: 0.75rem; color: var(--color-muted); margin: 0;">{{ $wish->created_at->diffForHumans() }}</p>
+                            </div>
+                        </div>
+                    </div>
                     @endforeach
                 </div>
 
                 {{-- Pagination --}}
-                <div class="mt-12">
-                    {{ $wishes->links() }}
+                @if($wishes->hasPages())
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 2rem; flex-wrap: wrap;">
+                    @if($wishes->onFirstPage())
+                        <span style="padding: 0.375rem 1rem; border: 1px solid var(--color-border); font-size: 0.75rem; opacity: 0.4; cursor: not-allowed;">← Prev</span>
+                    @else
+                        <button wire:click="previousPage" style="padding: 0.375rem 1rem; border: 1px solid var(--color-border); font-size: 0.75rem; cursor: pointer; background: white; transition: all 0.2s;">← Prev</button>
+                    @endif
+                    <span style="font-size: 0.75rem; color: var(--color-muted);">
+                        Page {{ $wishes->currentPage() }} of {{ $wishes->lastPage() }} · {{ $wishes->total() }} wishes
+                    </span>
+                    @if($wishes->hasMorePages())
+                        <button wire:click="nextPage" style="padding: 0.375rem 1rem; border: 1px solid var(--color-border); font-size: 0.75rem; cursor: pointer; background: white; transition: all 0.2s;">Next →</button>
+                    @else
+                        <span style="padding: 0.375rem 1rem; border: 1px solid var(--color-border); font-size: 0.75rem; opacity: 0.4; cursor: not-allowed;">Next →</span>
+                    @endif
                 </div>
+                @endif
             @else
-                <div style="text-align: center; padding: 3rem 1.5rem; background: white; border: 1px solid var(--color-border);">
+                <div style="text-align: center; padding: 2rem; background: white; border: 1px solid var(--color-border);">
                     <p style="color: var(--color-muted); font-size: 0.9375rem; margin: 0;">
                         No wishes yet. Be the first to share your blessings! 💛
                     </p>

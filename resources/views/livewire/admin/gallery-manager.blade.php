@@ -23,46 +23,49 @@
                 Upload Photos
             </h3>
             <p style="color: var(--color-muted); margin-bottom: 1.5rem;">
-                Drag and drop images or click to browse. Max 20MB per image.
+                Select images to upload. Max 20MB per image, auto-compressed.
             </p>
-            
-            <form wire:submit.prevent="uploadImages">
-                <input type="file" wire:model="uploads" multiple accept="image/*" class="hidden" id="file-input">
-                <label for="file-input" style="display: inline-block;">
-                    <button type="button" class="btn-gold" style="padding: 0.75rem 2rem; cursor: pointer;">
-                        Choose Photos
-                    </button>
-                </label>
 
-                {{-- Preview --}}
-                @if (count($uploads) > 0)
-                    <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem;">
-                        @foreach ($uploads as $upload)
-                            <div style="aspect-ratio: 1; background: var(--color-ivory); border: 1px solid var(--color-border); overflow: hidden;">
-                                <img src="{{ $upload->temporaryUrl() }}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
-                            </div>
-                        @endforeach
-                    </div>
-                    
-                    <p style="color: #6b6b6b; font-size: 0.875rem; margin-top: 1rem;">
-                        {{ count($uploads) }} file(s) selected
-                    </p>
-                    
-                    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
-                        <button type="button" wire:click="$set('uploads', [])" class="btn-outline-gold" style="padding: 0.75rem 1.5rem;">
-                            Clear
-                        </button>
+            {{-- File Input --}}
+            <input type="file" wire:model.live="uploads" multiple accept="image/*" id="gallery-file-input" style="display: block; margin-bottom: 1rem;">
+
+            {{-- Button to trigger file picker --}}
+            <button type="button" class="btn-gold" style="padding: 0.75rem 2rem; cursor: pointer;" onclick="document.getElementById('gallery-file-input').click();">
+                Choose Photos
+            </button>
+
+            {{-- Preview --}}
+            @if (count($uploads) > 0)
+                <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem;">
+                    @foreach ($uploads as $upload)
+                        <div style="aspect-ratio: 1; background: var(--color-ivory); border: 1px solid var(--color-border); overflow: hidden;">
+                            <img src="{{ $upload->temporaryUrl() }}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    @endforeach
+                </div>
+
+                <p style="color: #6b6b6b; font-size: 0.875rem; margin-top: 1rem;">
+                    {{ count($uploads) }} file(s) selected
+                </p>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                    <button type="button" wire:click="$set('uploads', [])" class="btn-outline-gold" style="padding: 0.75rem 1.5rem;">
+                        Clear
+                    </button>
+                    <form wire:submit.prevent="uploadImages" style="display: inline;">
                         <button type="submit" class="btn-gold" style="padding: 0.75rem 1.5rem;">
                             Upload {{ count($uploads) }} {{ count($uploads) === 1 ? 'Photo' : 'Photos' }}
                         </button>
-                    </div>
-                @endif
-            </form>
+                    </form>
+                </div>
+            @endif
         </div>
 
-        <div wire:loading class="flex items-center justify-center gap-3">
-            <div style="width: 12px; height: 12px; background: var(--color-gold); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite;"></div>
-            <span style="color: var(--color-obsidian); font-weight: 500;">Uploading and compressing images...</span>
+        <div wire:loading>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 1rem;">
+                <div style="width: 12px; height: 12px; background: var(--color-gold); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite;"></div>
+                <span style="color: var(--color-obsidian); font-weight: 500;">Uploading and compressing images...</span>
+            </div>
         </div>
     </div>
 
@@ -73,9 +76,9 @@
                 {{-- Image --}}
                 <div style="aspect-ratio: 1; background: #f5f5f5; overflow: hidden; position: relative;">
                     <img src="{{ $image->getThumbnailAttribute() }}" alt="Gallery image" style="width: 100%; height: 100%; object-fit: cover;">
-                    
+
                     {{-- Hover Overlay --}}
-                    <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); opacity: 0; hover:opacity: 1; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 1rem;">
+                    <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 1rem;" @mouseenter="$el.style.opacity='1'" @mouseleave="$el.style.opacity='0'">
                         <button type="button" style="background: white; border: none; padding: 0.5rem; cursor: pointer; border-radius: 50%;" @click.stop="openLightbox('{{ $image->getUrlAttribute() }}')">
                             <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -93,11 +96,11 @@
                 {{-- Info --}}
                 <div style="padding: 1rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                        <p style="color: #6b6b6b; font-size: 0.75rem; margin: 0;">{{ $image->id }}</p>
+                        <p style="color: #6b6b6b; font-size: 0.75rem; margin: 0;">ID: {{ $image->id }}</p>
                         <button
+                            type="button"
                             wire:click="toggleActive({{ $image->id }})"
-                            style="background: none; border: none; cursor: pointer; font-size: 1.25rem;"
-                            :class="{ 'opacity-50': !{{ $image->active ? 'true' : 'false' }} }"
+                            style="background: none; border: none; cursor: pointer; font-size: 1.25rem; padding: 0; opacity: {{ $image->active ? '1' : '0.5' }};"
                         >
                             {{ $image->active ? '👁️' : '🚫' }}
                         </button>
@@ -132,10 +135,10 @@
                     This action cannot be undone.
                 </p>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <button wire:click="cancelDelete" class="btn-outline-gold" style="padding: 0.75rem;">
+                    <button type="button" wire:click="cancelDelete" class="btn-outline-gold" style="padding: 0.75rem;">
                         Cancel
                     </button>
-                    <button wire:click="deleteImage" class="btn-gold" style="padding: 0.75rem; background: #ef4444; border-color: #ef4444;">
+                    <button type="button" wire:click="deleteImage" class="btn-gold" style="padding: 0.75rem; background: #ef4444; border-color: #ef4444;">
                         Delete
                     </button>
                 </div>
@@ -144,7 +147,7 @@
     @endif
 
     {{-- Lightbox --}}
-    <div x-data="{ open: false, src: '' }" x-on:open-lightbox.window="open = true; src = $event.detail.src">
+    <div x-data="{ open: false, src: '' }" @open-lightbox.window="open = true; src = $event.detail.src">
         <div x-show="open" @click="open = false" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 60; cursor: pointer;">
             <div @click.stop style="position: relative; max-width: 90%; max-height: 90%; cursor: default;">
                 <img :src="src" style="width: 100%; height: auto; max-height: 85vh; object-fit: contain;">
@@ -157,7 +160,6 @@
 
     <script>
         function openLightbox(src) {
-            Alpine.store('lightbox', { open: true, src: src });
             window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { src: src } }));
         }
     </script>

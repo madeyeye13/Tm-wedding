@@ -19,12 +19,14 @@ class SettingsManager extends Component
     public string $newCheckinPassword = '';
     public string $confirmPassword = '';
     public bool $showPasswordForm = false;
+    public bool $gift_paystack_enabled = false;
     public string $passwordStatus = ''; // success | error
 
     public function mount(): void
     {
         $this->setting = Setting::first();
         $this->checkin_password = $this->setting?->checkin_password ?? '';
+        $this->gift_paystack_enabled = $this->setting?->gift_paystack_enabled ?? false;
     }
 
     public function togglePasswordForm(): void
@@ -63,10 +65,24 @@ class SettingsManager extends Component
         $this->dispatch('showSuccessMessage');
     }
 
+    public function updatedGiftPaystackEnabled(bool $value): void
+    {
+        if (!$this->setting) {
+            return;
+        }
+
+        $this->setting->update([
+            'gift_paystack_enabled' => $value,
+        ]);
+
+        $this->dispatch('toast', message: 'Paystack payment setting updated.', type: 'success');
+    }
+
     public function render()
     {
         return view('livewire.admin.settings-manager', [
             'setting' => $this->setting,
+            'gift_paystack_enabled' => $this->gift_paystack_enabled,
         ]);
     }
 }
